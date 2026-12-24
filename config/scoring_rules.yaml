@@ -1,0 +1,184 @@
+# NetraWatch - configurable red-flag scoring rules
+# Authorised Cyber Crime Wing staff can change weights, thresholds and keywords here
+# without touching the code. Weight = how serious the flag is (1 = minor, 10 = very serious).
+
+score_for_100: 40     # weighted points that count as a 100 risk score (lower = stricter)
+risk_levels:          # risk score (0-100) -> risk level
+  low: 0
+  medium: 30
+  high: 55
+  critical: 75
+
+domain_age_new_days: 90      # domain younger than this = "recently registered"
+lookalike_similarity: 0.82   # 0-1, how close a domain must be to a protected brand
+lookalike_flagged_similarity: 0.90  # 0-1, threshold for look-alike of a reported/blacklisted domain
+
+classifier:
+  min_confidence: 0.6        # below this, mark category as undetermined
+  confidence_by_hits:        # distinct keyword hits -> confidence (4+ uses max key)
+    1: 0.5
+    2: 0.65
+    3: 0.8
+    4: 0.95
+
+website_flags:
+  blacklist_match:        {weight: 10, group: intelligence, label: "Blacklist / threat-intel match"}
+  previously_reported:    {weight: 7,  group: intelligence, label: "Previously reported in NCRP / internal DB"}
+  previously_actioned:    {weight: 8,  group: intelligence, label: "Previous blocking / takedown action"}
+  repeat_in_batch:        {weight: 4,  group: intelligence, label: "Same indicator in multiple complaints today"}
+  lookalike_brand:        {weight: 8,  group: domain,       label: "Look-alike / typosquatting of a protected brand"}
+  tld_variation:          {weight: 5,  group: domain,       label: "TLD variation of a known domain"}
+  lookalike_of_flagged:   {weight: 7,  group: intelligence, label: "Look-alike of a reported or blacklisted domain"}
+  shared_ip_flagged:      {weight: 6,  group: intelligence, label: "Same server IP as a reported or blacklisted domain"}
+  recently_registered:    {weight: 6,  group: domain,       label: "Domain recently registered"}
+  privacy_whois:          {weight: 3,  group: domain,       label: "Registrant details hidden / privacy protected"}
+  no_https:               {weight: 3,  group: domain,       label: "No valid HTTPS certificate"}
+  unrealistic_returns:    {weight: 7,  group: content,      label: "Unrealistic offers or returns"}
+  urgent_payment:         {weight: 5,  group: content,      label: "Urgent payment demand"}
+  fake_authority:         {weight: 8,  group: content,      label: "Claims government / bank / police identity"}
+  credential_request:     {weight: 7,  group: content,      label: "Asks for OTP / password / card / KYC details"}
+  fake_job_or_task:       {weight: 6,  group: content,      label: "Task / part-time job / registration fee pattern"}
+  threat_extortion:       {weight: 9,  group: content,      label: "Threats, blackmail or morphed-image extortion"}
+  non_delivery_or_blocked: {weight: 6, group: content,      label: "Victim blocked / goods not delivered after payment"}
+  ai_scam_category:       {weight_high: 3, weight_moderate: 0, high: 0.8, moderate: 0.6, group: content, label: "AI classifier: confident scam category"}
+  sensitive_form:         {weight: 8, group: content,      label: "Page form asks for OTP / card / PIN / Aadhaar"}
+  redirect_other_domain:  {weight: 4, group: domain,       label: "Redirects to a different domain"}
+
+payment_flags:
+  personal_upi_commercial: {weight: 7, label: "Personal UPI/account used for a business claim"}
+  multiple_upi:            {weight: 6, label: "Multiple unrelated UPI IDs / accounts"}
+  crypto_payment:          {weight: 8, label: "Cryptocurrency / hard-to-trace payment"}
+  gift_card_payment:       {weight: 8, label: "Payment through gift cards / vouchers"}
+  bank_transfer_individual: {weight: 6, label: "Direct transfer to an individual bank account"}
+  payment_link_unknown:    {weight: 5, label: "Payment link on unknown / suspicious domain"}
+  qr_unidentified:         {weight: 5, label: "QR code with unidentified beneficiary"}
+  gateway_domain_mismatch: {weight: 6, label: "Payment beneficiary / gateway does not match the website"}
+  no_recognised_gateway:   {weight: 4, label: "Collects money without a recognised payment gateway"}
+  payment_in_image_or_text: {weight: 4, label: "Payment details embedded in text / image, not a payment interface"}
+
+keywords:   # lower-case phrases searched in complaint text and page text
+  unrealistic_returns: ["double your money", "guaranteed return", "200% profit", "daily profit", "risk free", "high returns", "earn ₹", "earn rs"]
+  urgent_payment: ["immediately", "within 30 minutes", "urgent", "last chance", "account will be blocked", "pay now", "disconnection tonight", "threatened", "digital arrest"]
+  fake_authority: ["rbi", "income tax", "customs", "cbi", "police", "trai", "cyber cell", "government of india", "electricity board", "sebi", "digital arrest", "police uniform"]
+  credential_request: ["otp", "password", "cvv", "kyc", "pan card", "aadhaar", "login", "net banking"]
+  fake_job_or_task: ["task", "part time", "part-time", "work from home", "registration fee", "like youtube", "rate hotels", "prepaid task"]
+  crypto_payment: ["usdt", "bitcoin", "crypto", "btc", "trc20", "wallet address"]
+  gift_card_payment: ["gift card", "voucher", "google play card", "amazon pay card"]
+  threat_extortion: ["threaten", "threatened", "threatening", "morphed", "morph", "blackmail", "extort", "leak your photos", "leak photos", "send to your contacts", "send to contacts", "viral your photo", "defame", "harass", "nude", "obscene", "police case against you", "legal action against you"]
+  business_claim: ["company", "pvt", "ltd", "official", "trading", "store", "shop", "seller", "order", "ordered", "saree", "product", "delivery", "app", "loan", "investment", "platform", "job", "recruitment", "bank", "department", "customer care", "service"]
+  non_delivery_or_blocked: ["blocked me", "blocked after", "not delivered", "never delivered", "no delivery", "stopped responding", "deleted the page", "switched off", "not reachable"]
+
+commercial_categories:
+  - "Fake e-commerce/shopping website"
+  - "Fake loan website"
+  - "Fake investment/trading website"
+  - "Fake job/recruitment website"
+  - "Fake customer-care/support website"
+  - "Fake service-provider website"
+
+protected_brands:   # used for look-alike detection (add more any time)
+  - sbi
+  - onlinesbi
+  - hdfcbank
+  - icicibank
+  - axisbank
+  - paytm
+  - phonepe
+  - incometax
+  - indiapost
+  - tnebnet
+  - tneb
+  - zerodha
+  - sebi
+  - cbi
+  - amazon
+  - flipkart
+  - irctc
+  - npci
+  - uidai
+
+fraud_types:     # website type -> keywords (fallback when the local LLM is off). Order = priority on ties.
+  "Fake banking/financial website": ["kyc", "net banking", "bank", "card blocked", "reward points", "yono"]
+  "Fake government website": ["income tax", "customs", "electricity", "challan", "government", "cbi", "digital arrest", "tneb", "uidai", "aadhaar"]
+  "Fake investment/trading website": ["trading", "investment", "stock", "ipo", "profit", "returns"]
+  "Fake loan website": ["loan", "instant loan", "processing fee", "morphed"]
+  "Fake job/recruitment website": ["job", "task", "part time", "work from home", "recruitment", "hiring"]
+  "Fake e-commerce/shopping website": ["order", "discount", "sale", "delivery", "cash on delivery", "offer price"]
+  "Fake customer-care/support website": ["customer care", "helpline", "refund", "support number", "helpdesk"]
+  "Fake service-provider website": ["courier", "gas booking", "recharge", "electricity connection", "service provider"]
+  "Fake social-media/login page": ["instagram login", "facebook login", "whatsapp verification", "meta verified"]
+  "Malware/malicious download website": [".apk", "download app", "install app", "remote access", "anydesk", "teamviewer"]
+  "Cryptocurrency/virtual-asset scam website": ["crypto", "bitcoin", "mining", "usdt", "trc20"]
+  "Gambling/betting-related website": ["betting", "casino", "rummy", "cricket id", "satta"]
+  "Phishing website": ["login", "verify your account", "otp", "password", "credentials"]
+  "Impersonation website": ["official", "authorised partner", "brand", "head office"]
+  "Scam/fraud landing page": ["congratulations", "you have won", "lucky draw", "claim now"]
+  "Fraudulent payment website": ["pay now", "payment link", "scan qr", "upi pay"]
+  "Illegal content website": ["pirated", "illegal stream"]
+
+# ---------------- Proactive Patrol (find scams before complaints) ----------------
+patrol:
+  look_alike_keywords: [kyc, update, refund, reward, rewards, verify, bill, bilpay, pay, online, support, care, help, helpdesk, desk, loan, bonus, offer, login, secure, yono, points, challan, status]
+  priority_keywords: [kyc, update, refund, reward, verify, online, pay, bill, care, help, loan, bonus, offer, login, secure]
+  priority_tlds: [com, in, co.in, online, site, xyz, top, info]
+  look_alike_tlds: [com, in, co.in, net, online, site, xyz, top, info, live, test]
+  extra_brands: [tnpolice, aadhaar, irctc, epfo, incometax]
+  ct_keywords: [sbi, tneb, kyc, refund, aadhaar, uidai, tnpolice, challan, paytm, income-tax, incometax, irctc, yono]
+  new_domain_days: 7          # domain younger than this counts as newly registered
+  slice_size: 2000            # look-alike candidates checked per hourly run (target 1500+)
+  ct_delay_seconds: 5         # polite delay between crt.sh requests
+  ct_retry_delay_seconds: 20  # retry delay after crt.sh 502/404/transient error
+  dns_max_workers: 20         # bounded DNS concurrency
+  whois_delay_seconds: 1.0    # polite delay between WHOIS lookups (resolving domains only)
+  official_domains:
+    - sbi.co.in
+    - onlinesbi.sbi
+    - sbi.bank.in
+    - sbicard.com
+    - sbilife.co.in
+    - sbimf.com
+    - yonosbi.com
+    - hdfcbank.com
+    - hdfc.com
+    - hdfcsec.com
+    - hdfclife.com
+    - hdfcfund.com
+    - icicibank.com
+    - icicidirect.com
+    - icicilombard.com
+    - iciciprulife.com
+    - axisbank.com
+    - axisdirect.in
+    - axismf.com
+    - paytm.com
+    - paytmbank.com
+    - paytmmoney.com
+    - paytminsurance.co.in
+    - phonepe.com
+    - incometax.gov.in
+    - incometaxindia.gov.in
+    - incometaxindiaefiling.gov.in
+    - indiapost.gov.in
+    - ippbonline.com
+    - tnebnet.org
+    - tnebltd.gov.in
+    - tangedco.org
+    - tangedco.gov.in
+    - tneb.in
+    - tnpolice.gov.in
+    - tn.gov.in
+    - zerodha.com
+    - sebi.gov.in
+    - cbi.gov.in
+    - amazon.in
+    - amazon.com
+    - amazonpay.in
+    - amazonaws.com
+    - flipkart.com
+    - irctc.co.in
+    - irctc.com
+    - indianrail.gov.in
+    - npci.org.in
+    - bhimupi.org.in
+    - uidai.gov.in
+    - epfindia.gov.in
