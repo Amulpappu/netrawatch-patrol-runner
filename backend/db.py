@@ -12,6 +12,7 @@ from __future__ import annotations
 import os
 import re
 import sqlite3
+import threading
 from pathlib import Path
 
 DATABASE_URL = os.environ.get("NETRAWATCH_DATABASE_URL", "").strip()
@@ -20,8 +21,16 @@ IS_PG = DATABASE_URL.startswith(("postgres://", "postgresql://"))
 if IS_PG:
     import psycopg
     IntegrityError: tuple = (sqlite3.IntegrityError, psycopg.errors.IntegrityError)
+    _RETRYABLE_PG_ERRORS: tuple = (psycopg.OperationalError, psycopg.InterfaceError)
 else:
+    psycopg = None  # type: ignore[assignment]
     IntegrityError = (sqlite3.IntegrityError,)
+    _RETRYABLE_PG_ERRORS = ()
+
+_PG_LOCK = threading.RLock()
+_PG_CONN = None
+_PG_URL = ""
+_PG_DEPTH = 0
 
 # Primary keys used to turn "INSERT OR REPLACE" into "ON CONFLICT ... DO UPDATE".
 _PK = {"records": ["complaint_id"], "watchlist": ["domain"], "users": ["username"], "app_meta": ["key"], "patrol_leads": ["domain"], "ip_rdap_cache": ["ip"], "domain_reputation_cache": ["domain", "source"]}
@@ -69,41 +78,136 @@ def translate(sql: str) -> str:
     return out.replace("?", "%s")
 
 
+def _open_pg_raw(url: str):
+    # prepare_threshold=None: required by Supabase's transaction pooler (port 6543).
+    return psycopg.connect(url, prepare_threshold=None, row_factory=_row_factory, connect_timeout=10)
+
+
+def _ensure_shared_pg(url: str):
+    global _PG_CONN, _PG_URL
+    need_new = _PG_CONN is None or _PG_URL != url
+    if not need_new:
+        if getattr(_PG_CONN, "closed", False) or getattr(_PG_CONN, "broken", False):
+            need_new = True
+    if need_new:
+        if _PG_CONN is not None:
+            try:
+                _PG_CONN.close()
+            except Exception:
+                pass
+        _PG_CONN = _open_pg_raw(url)
+        _PG_URL = url
+    return _PG_CONN
+
+
+def _reset_shared_pg() -> None:
+    global _PG_CONN, _PG_URL
+    if _PG_CONN is not None:
+        try:
+            _PG_CONN.close()
+        except Exception:
+            pass
+    _PG_CONN = None
+    _PG_URL = ""
+
+
+def close_shared_pg() -> None:
+    """Force-close the shared Postgres connection (used on shutdown or tests)."""
+    with _PG_LOCK:
+        _reset_shared_pg()
+
+
 class _PgConn:
-    """The subset of sqlite3.Connection this project uses, on top of psycopg."""
+    """Thread-safe checkout handle over a single reused psycopg connection per process."""
 
     def __init__(self, url: str):
-        # prepare_threshold=None: required by Supabase's transaction pooler (port 6543).
-        self._c = psycopg.connect(url, prepare_threshold=None, row_factory=_row_factory, connect_timeout=10)
+        global _PG_DEPTH
+        self._url = url
+        self._released = False
+        _PG_LOCK.acquire()
+        try:
+            _ensure_shared_pg(url)
+            _PG_DEPTH += 1
+        except Exception:
+            _PG_LOCK.release()
+            raise
 
     row_factory = None  # accepted and ignored (rows are always Row)
 
+    def _run_with_retry(self, op):
+        raw = _ensure_shared_pg(self._url)
+        try:
+            return op(raw)
+        except Exception as exc:
+            if _RETRYABLE_PG_ERRORS and isinstance(exc, _RETRYABLE_PG_ERRORS):
+                _reset_shared_pg()
+                raw = _ensure_shared_pg(self._url)
+                return op(raw)
+            try:
+                if not getattr(raw, "closed", False) and not getattr(raw, "broken", False):
+                    raw.rollback()
+            except Exception:
+                pass
+            raise
+
     def execute(self, sql: str, params=()):
-        cur = self._c.cursor()
-        cur.execute(translate(sql), tuple(params) if params else None)
-        return cur
+        translated = translate(sql)
+        p = tuple(params) if params else None
+
+        def _op(raw):
+            cur = raw.cursor()
+            cur.execute(translated, p)
+            return cur
+
+        return self._run_with_retry(_op)
 
     def executemany(self, sql: str, seq):
-        cur = self._c.cursor()
-        cur.executemany(translate(sql), [tuple(p) for p in seq])
-        return cur
+        translated = translate(sql)
+        items = [tuple(p) for p in seq]
+
+        def _op(raw):
+            cur = raw.cursor()
+            cur.executemany(translated, items)
+            return cur
+
+        return self._run_with_retry(_op)
 
     def executescript(self, script: str):
         for stmt in [s.strip() for s in script.split(";") if s.strip()]:
             self.execute(stmt)
 
     def commit(self):
-        self._c.commit()
+        raw = _ensure_shared_pg(self._url)
+        raw.commit()
 
     def rollback(self):
-        self._c.rollback()
+        raw = _PG_CONN
+        if raw is not None and not getattr(raw, "closed", False) and not getattr(raw, "broken", False):
+            raw.rollback()
 
     def close(self):
-        self._c.close()
+        global _PG_DEPTH
+        if self._released:
+            return
+        self._released = True
+        try:
+            _PG_DEPTH = max(0, _PG_DEPTH - 1)
+            if _PG_DEPTH == 0 and _PG_CONN is not None:
+                try:
+                    info = getattr(_PG_CONN, "info", None)
+                    tx_status = getattr(info, "transaction_status", None) if info is not None else None
+                    # Reset any uncommitted read/error transaction so pooler sees IDLE.
+                    if not getattr(_PG_CONN, "closed", False) and not getattr(_PG_CONN, "broken", False):
+                        if tx_status is None or int(tx_status) != 0:
+                            _PG_CONN.rollback()
+                except Exception:
+                    _reset_shared_pg()
+        finally:
+            _PG_LOCK.release()
 
 
 def connect(sqlite_path: str | Path):
-    """Open a connection: Postgres when configured, else the SQLite file."""
+    """Open a connection: reused Postgres handle when configured, else the SQLite file."""
     if IS_PG:
         return _PgConn(DATABASE_URL)
     conn = sqlite3.connect(str(sqlite_path))
@@ -113,14 +217,17 @@ def connect(sqlite_path: str | Path):
 
 def lock_down(conn) -> None:
     """Supabase publishes the public schema through its web API (anon/authenticated roles).
-    NetraWatch only talks to the database from the backend, so enable row-level security
-    with no policies and revoke those roles: the web API then sees nothing."""
+    Only enable RLS and revoke access on tables that do not already have row security,
+    using a short lock_timeout so normal requests never deadlock or block."""
     if not IS_PG:
         return
     tables = [r[0] for r in conn.execute(
-        "SELECT tablename FROM pg_tables WHERE schemaname = current_schema()").fetchall()]
+        "SELECT tablename FROM pg_tables WHERE schemaname = current_schema() AND NOT rowsecurity").fetchall()]
+    if not tables:
+        return
     roles = {r[0] for r in conn.execute(
         "SELECT rolname FROM pg_roles WHERE rolname IN ('anon', 'authenticated')").fetchall()}
+    conn.execute("SET LOCAL lock_timeout = '3s'")
     for t in tables:
         conn.execute(f'ALTER TABLE "{t}" ENABLE ROW LEVEL SECURITY')
         for role in roles:
