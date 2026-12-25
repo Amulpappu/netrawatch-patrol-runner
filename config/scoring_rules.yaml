@@ -68,6 +68,163 @@ keywords:   # lower-case phrases searched in complaint text and page text
   business_claim: ["company", "pvt", "ltd", "official", "trading", "store", "shop", "seller", "order", "ordered", "saree", "product", "delivery", "app", "loan", "investment", "platform", "job", "recruitment", "bank", "department", "customer care", "service"]
   non_delivery_or_blocked: ["blocked me", "blocked after", "not delivered", "never delivered", "no delivery", "stopped responding", "deleted the page", "switched off", "not reachable"]
 
+keywords_ta:   # Tamil script term -> short English gloss for reason display
+  unrealistic_returns:
+    "இரட்டிப்பு லாபம்": "double profit"
+    "இரட்டிப்பு": "double money"
+    "உறுதியான லாபம்": "guaranteed profit"
+    "தினசரி லாபம்": "daily profit"
+    "அதிக லாபம்": "high returns"
+    "ஆபத்து இல்லை": "risk free"
+  urgent_payment:
+    "உடனே பணம்": "pay immediately"
+    "உடனே அனுப்பவும்": "send immediately"
+    "உடனே செலுத்தவும்": "pay immediately"
+    "கடைசி வாய்ப்பு": "last chance"
+    "கணக்கு முடக்கப்படும்": "account will be blocked"
+    "டிஜிட்டல் கைது": "digital arrest"
+    "அவசரம்": "urgent"
+  fake_authority:
+    "காவல்துறை": "police"
+    "போலீஸ்": "police"
+    "சைபர் கிரைம்": "cyber crime"
+    "வருமான வரி": "income tax"
+    "சுங்கத்துறை": "customs"
+    "ரிசர்வ் வங்கி": "rbi"
+    "மின்சார வாரியம்": "electricity board"
+    "டிஜிட்டல் கைது": "digital arrest"
+  credential_request:
+    "ஓடிபி": "otp"
+    "கடவுச்சொல்": "password"
+    "பின் எண்": "pin"
+    "கேஒய்சி": "kyc"
+    "ஆதார்": "aadhaar"
+    "பான் கார்டு": "pan card"
+    "வங்கி கணக்கு விவரம்": "bank details"
+  fake_job_or_task:
+    "பகுதி நேர வேலை": "part-time job"
+    "வீட்டிலிருந்து வேலை": "work from home"
+    "பதிவு கட்டணம்": "registration fee"
+    "டெபாசிட்": "deposit fee"
+    "வேலை வாய்ப்பு": "job offer"
+    "லைக் போட": "like task"
+    "டாக்ஸ்க்": "task"
+  crypto_payment:
+    "கிரிப்டோ": "crypto"
+    "பிட்காயின்": "bitcoin"
+    "யுஎஸ்டிடி": "usdt"
+    "வாலட்": "wallet"
+  gift_card_payment:
+    "கிஃப்ட் கார்டு": "gift card"
+    "வவுச்சர்": "voucher"
+  threat_extortion:
+    "மிரட்டல்": "threat"
+    "மிரட்டுகிறார்கள்": "threatening"
+    "மிரட்டினார்கள்": "threatened"
+    "மிரட்ட": "threaten"
+    "மார்பிங்": "morphed photo"
+    "மார்ப்": "morph"
+    "பிளாக்மெயில்": "blackmail"
+    "புகைப்படம் வெளியிட": "leak photos"
+    "அவதூறு": "defame"
+    "வழக்கு போடுவோம்": "police case threat"
+  business_claim:
+    "நிறுவனம்": "company"
+    "அதிகாரப்பூர்வ": "official"
+    "கடை": "shop"
+    "ஆர்டர்": "order"
+    "பொருள்": "product"
+    "டெலிவரி": "delivery"
+    "கடன்": "loan"
+    "முதலீடு": "investment"
+    "வேலை": "job"
+    "வங்கி": "bank"
+    "வாடிக்கையாளர் சேவை": "customer care"
+  non_delivery_or_blocked:
+    "பிளாக் செய்துவிட்டார்கள்": "blocked me"
+    "பிளாக் பண்ணிட்டாங்க": "blocked me"
+    "டெலிவரி ஆகவில்லை": "not delivered"
+    "பொருள் வரவில்லை": "not delivered"
+    "பதில் இல்லை": "stopped responding"
+    "போன் எடுக்கவில்லை": "not reachable"
+    "சுவிட்ச் ஆஃப்": "switched off"
+    "பணம் திரும்ப கிடைக்கவில்லை": "refund not received"
+
+keywords_tanglish:   # lower-cased Tanglish term -> short English gloss
+  unrealistic_returns:
+    "irattippu labam": "double profit"
+    "irattippu": "double money"
+    "urudhiyana labam": "guaranteed profit"
+    "adhiga labam": "high returns"
+    "double money": "double money"
+    "daily profit": "daily profit"
+  urgent_payment:
+    "udane panam": "pay immediately"
+    "udane anuppunga": "send immediately"
+    "udane kattung": "pay immediately"
+    "account block aagidum": "account will be blocked"
+    "block aagidum": "account will be blocked"
+    "account block": "account will be blocked"
+    "kadaisi vaippu": "last chance"
+    "avasaram": "urgent"
+  fake_authority:
+    "kaval thurai": "police"
+    "varumana vari": "income tax"
+    "minsaara variyam": "electricity board"
+    "police nu sonnanga": "impersonated police"
+    "bank officer nu": "impersonated bank officer"
+  credential_request:
+    "otp sollunga": "otp"
+    "otp anuppunga": "otp"
+    "otp ketanga": "otp"
+    "pin sollunga": "pin"
+    "pin number": "pin"
+    "password sollunga": "password"
+    "kyc update pannunga": "kyc"
+    "kyc pannunga": "kyc"
+    "aadhaar number": "aadhaar"
+  fake_job_or_task:
+    "pagudhi nera velai": "part-time job"
+    "veetilirundhu velai": "work from home"
+    "velai vaippu": "job offer"
+    "registration kattanam": "registration fee"
+    "like podunga": "like task"
+    "prepaid task": "prepaid task"
+  crypto_payment:
+    "kripto": "crypto"
+    "crypto wallet": "crypto"
+  gift_card_payment:
+    "gift card anuppunga": "gift card"
+  threat_extortion:
+    "mirattal": "threat"
+    "mirattinanga": "threatened"
+    "miratturanga": "threatening"
+    "mirattu": "threaten"
+    "morph photo": "morphed photo"
+    "photo leak pannuvom": "leak photos"
+    "photo viral": "viral photo"
+    "police case poduvom": "police case threat"
+  business_claim:
+    "niruvanam": "company"
+    "adhigarapoorva": "official"
+    "kadan": "loan"
+    "muthaleedu": "investment"
+    "velai": "job"
+    "vangi": "bank"
+    "saree order": "order"
+    "order pannen": "order"
+    "customer care": "customer care"
+  non_delivery_or_blocked:
+    "block pannitanga": "blocked me"
+    "block seidhu": "blocked me"
+    "delivery aagala": "not delivered"
+    "porul varala": "not delivered"
+    "refund kidaikala": "refund not received"
+    "panam thirumba varala": "refund not received"
+    "badhil illa": "stopped responding"
+    "phone edukkala": "not reachable"
+    "switch off": "switched off"
+
 commercial_categories:
   - "Fake e-commerce/shopping website"
   - "Fake loan website"
@@ -116,6 +273,118 @@ fraud_types:     # website type -> keywords (fallback when the local LLM is off)
   "Fraudulent payment website": ["pay now", "payment link", "scan qr", "upi pay"]
   "Illegal content website": ["pirated", "illegal stream"]
 
+fraud_types_ta:
+  "Fake banking/financial website":
+    "கேஒய்சி": "kyc"
+    "வங்கி": "bank"
+    "வங்கி கணக்கு": "bank account"
+    "கார்டு முடக்கம்": "card blocked"
+    "ரிவார்ட் பாயிண்ட்ஸ்": "reward points"
+  "Fake government website":
+    "வருமான வரி": "income tax"
+    "சுங்கத்துறை": "customs"
+    "மின்சார வாரியம்": "electricity"
+    "மின்சாரம்": "electricity"
+    "அரசு": "government"
+    "டிஜிட்டல் கைது": "digital arrest"
+    "ஆதார்": "aadhaar"
+    "காவல்துறை": "police"
+  "Fake investment/trading website":
+    "முதலீடு": "investment"
+    "வர்த்தகம்": "trading"
+    "பங்கு சந்தை": "stock"
+    "லாபம்": "profit"
+    "இரட்டிப்பு": "double returns"
+  "Fake loan website":
+    "கடன்": "loan"
+    "உடனடி கடன்": "instant loan"
+    "செயலாக்க கட்டணம்": "processing fee"
+    "மார்பிங்": "morphed"
+    "மிரட்டல்": "threat"
+  "Fake job/recruitment website":
+    "வேலை": "job"
+    "பகுதி நேர வேலை": "part-time job"
+    "வீட்டிலிருந்து வேலை": "work from home"
+    "பதிவு கட்டணம்": "registration fee"
+    "வேலை வாய்ப்பு": "job offer"
+  "Fake e-commerce/shopping website":
+    "ஆர்டர்": "order"
+    "தள்ளுபடி": "discount"
+    "விற்பனை": "sale"
+    "டெலிவரி": "delivery"
+    "சலுகை": "offer"
+  "Fake customer-care/support website":
+    "வாடிக்கையாளர் சேவை": "customer care"
+    "உதவி எண்": "helpline"
+    "பணம் திரும்ப": "refund"
+    "ரீஃபண்ட்": "refund"
+  "Fake service-provider website":
+    "கூரியர்": "courier"
+    "கேஸ் புக்கிங்": "gas booking"
+    "ரீசார்ஜ்": "recharge"
+  "Cryptocurrency/virtual-asset scam website":
+    "கிரிப்டோ": "crypto"
+    "பிட்காயின்": "bitcoin"
+    "யுஎஸ்டிடி": "usdt"
+  "Gambling/betting-related website":
+    "சூதாட்டம்": "betting"
+    "ரம்மி": "rummy"
+  "Phishing website":
+    "ஓடிபி": "otp"
+    "கடவுச்சொல்": "password"
+    "பின் எண்": "pin"
+    "உள்நுழைவு": "login"
+  "Scam/fraud landing page":
+    "பரிசு": "prize"
+    "லாட்டரி": "lottery"
+    "வென்றுள்ளீர்கள்": "you have won"
+    "வாழ்த்துகள்": "congratulations"
+  "Fraudulent payment website":
+    "பேமெண்ட் லிங்க்": "payment link"
+    "கியூஆர்": "qr"
+    "உடனே பணம்": "pay now"
+
+fraud_types_tanglish:
+  "Fake banking/financial website":
+    "kyc update": "kyc"
+    "vangi": "bank"
+    "account block": "card blocked"
+  "Fake government website":
+    "varumana vari": "income tax"
+    "minsaara variyam": "electricity"
+    "arasu": "government"
+  "Fake investment/trading website":
+    "muthaleedu": "investment"
+    "labam": "profit"
+    "irattippu": "double returns"
+  "Fake loan website":
+    "kadan": "loan"
+    "udane kadan": "instant loan"
+    "mirattal": "threat"
+  "Fake job/recruitment website":
+    "velai": "job"
+    "pagudhi nera velai": "part-time job"
+    "registration kattanam": "registration fee"
+  "Fake e-commerce/shopping website":
+    "order pannen": "order"
+    "thallubadi": "discount"
+    "delivery aagala": "delivery"
+  "Fake customer-care/support website":
+    "refund kidaikala": "refund"
+    "panam thirumba": "refund"
+    "udhavi en": "helpline"
+  "Phishing website":
+    "otp sollunga": "otp"
+    "pin sollunga": "pin"
+    "password sollunga": "password"
+  "Scam/fraud landing page":
+    "parisu": "prize"
+    "lucky draw": "lucky draw"
+    "win pannitinga": "you have won"
+  "Fraudulent payment website":
+    "udane panam": "pay now"
+    "payment link": "payment link"
+
 # ---------------- Proactive Patrol (find scams before complaints) ----------------
 patrol:
   look_alike_keywords: [kyc, update, refund, reward, rewards, verify, bill, bilpay, pay, online, support, care, help, helpdesk, desk, loan, bonus, offer, login, secure, yono, points, challan, status]
@@ -130,6 +399,38 @@ patrol:
   ct_retry_delay_seconds: 20  # retry delay after crt.sh 502/404/transient error
   dns_max_workers: 20         # bounded DNS concurrency
   whois_delay_seconds: 1.0    # polite delay between WHOIS lookups (resolving domains only)
+  scoring:
+    look_alike: 15
+    new_certificate: 12
+    privacy_whois: 5
+    shared_ip_flagged: 20
+    shared_ns_flagged: 18
+    lookalike_of_flagged: 20
+    age_very_new_days: 7
+    age_very_new_points: 25
+    age_new_days: 30
+    age_new_points: 15
+    age_old_days: 1825
+    age_old_points: -15
+    parked_points: -25
+    parked_ns_keywords: [sedoparking, parkingcrew, bodis, dan.com, afternic, above.com, hugedomains, cashparking, domainmarket, sav.com, undeveloped, parklogic, voodoo.com, fastpark, parktons, buydomains, namebrightdns, rookdns, giantpanda]
+    parked_ips: ["64.190.63.", "91.195.240.", "104.247.81.", "199.59.243.", "34.102.136.180", "15.197.142.173", "3.33.152.147", "3.33.130.190", "15.197.148.33", "103.224.182.", "103.224.212."]
+    mail_ready_max_age_days: 30
+    mail_ready_points: 10
+    risky_tld_points: 8
+    risky_tlds: [xyz, top, site, online, info, club, vip, click, link, live, buzz, work, icu, cfd, sbs, tk, ml, ga, cf, gq]
+    brand_scam_keyword_points: 12
+    scam_name_keywords: [login, kyc, refund, verify, support, update, reward, rewards, bill, pay, care, help, helpdesk, loan, secure, alert, claim, unblock, bonus, offer, otp, bank, portal]
+    gsb_malicious_points: 45
+    urlhaus_malicious_points: 45
+    vt_high_threshold: 3
+    vt_high_points: 30
+    vt_low_threshold: 1
+    vt_low_points: 12
+    reputation_top_n: 50
+    vt_max_per_run: 8
+    vt_max_per_day: 450
+    vt_min_interval_seconds: 15.5
   official_domains:
     - sbi.co.in
     - onlinesbi.sbi

@@ -12,6 +12,10 @@ It never loads web pages, takes screenshots, logs into sites, or submits forms.
 
 ## Data & Privacy
 - Results are written directly to a private PostgreSQL database supplied via the `NETRAWATCH_DATABASE_URL` repository secret.
+- Optional free reputation API secrets (skipped silently if unset; read-only lookups only, cached 24 h in the database, never submits URLs for scanning):
+  - `GSB_API_KEY` — Google Safe Browsing Lookup API v4
+  - `VT_API_KEY` — VirusTotal domain report v3 (capped at 4 req/min, 450 req/day)
+  - `URLHAUS_AUTH_KEY` — abuse.ch URLhaus host lookup API
 - No complaint records, officer accounts, or case data are stored in this repository.
 - Automated findings are stored as `"Unverified lead"` for human officer review, not proof of fraud.
 

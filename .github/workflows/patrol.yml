@@ -33,4 +33,7 @@ jobs:
       - name: Run passive patrol and live monitoring job
         env:
           NETRAWATCH_DATABASE_URL: ${{ secrets.NETRAWATCH_DATABASE_URL }}
+          GSB_API_KEY: ${{ secrets.GSB_API_KEY }}
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+          URLHAUS_AUTH_KEY: ${{ secrets.URLHAUS_AUTH_KEY }}
         run: python -m netrawatch.patrol_job

@@ -24,7 +24,7 @@ else:
     IntegrityError = (sqlite3.IntegrityError,)
 
 # Primary keys used to turn "INSERT OR REPLACE" into "ON CONFLICT ... DO UPDATE".
-_PK = {"records": ["complaint_id"], "watchlist": ["domain"], "users": ["username"], "app_meta": ["key"], "patrol_leads": ["domain"], "ip_rdap_cache": ["ip"]}
+_PK = {"records": ["complaint_id"], "watchlist": ["domain"], "users": ["username"], "app_meta": ["key"], "patrol_leads": ["domain"], "ip_rdap_cache": ["ip"], "domain_reputation_cache": ["domain", "source"]}
 
 
 class Row(dict):

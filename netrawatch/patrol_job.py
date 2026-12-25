@@ -151,13 +151,22 @@ def main(argv: list[str] | None = None) -> int:
     ct_st = patrol_res["source_stats"].get("ct", {})
     dns_st = patrol_res["source_stats"].get("dns", {})
     bf_st = patrol_res["source_stats"].get("backfill", {})
+    rep_st = patrol_res["source_stats"].get("reputation", {})
+    leads_st = patrol_res["source_stats"].get("leads", {})
+    rep_parts = []
+    for key, label in (("gsb", "GSB"), ("urlhaus", "URLhaus"), ("virustotal", "VT")):
+        st = rep_st.get(key) or {}
+        if st:
+            rep_parts.append(f"{label}={st.get('status', 'skipped')}(checked={st.get('checked', 0)},cache={st.get('cache_hits', 0)},hits={st.get('hits', 0)})")
+    rep_summary = ", ".join(rep_parts) if rep_parts else "skipped"
     print(
         f"Patrol completed ({patrol_res['started_at']} -> {patrol_res['finished_at']}): "
         f"Backfill={bf_st.get('updated', 0)}/{bf_st.get('checked', 0)} updated "
         f"(rdap={bf_st.get('rdap_calls', 0)}, cache={bf_st.get('cache_hits', 0)}, failed={bf_st.get('failed', 0)}), "
         f"CT={ct_st.get('status')} [{ct_st.get('backend', 'unknown')}] ({ct_st.get('leads_found', 0)} leads), "
         f"DNS={dns_st.get('status')} ({dns_st.get('slice_checked', 0)} checked, {dns_st.get('resolved', 0)} resolved), "
-        f"leads={patrol_res['leads_found']} (new={patrol_res['inserted']}, updated={patrol_res['updated']}, reopened={patrol_res['reopened']}), "
+        f"leads={patrol_res['leads_found']} (new={patrol_res['inserted']}, updated={patrol_res['updated']}, reopened={patrol_res['reopened']}, excluded_brand_owned={leads_st.get('excluded_brand_owned', 0)}, rescored={leads_st.get('rescored', 0)}), "
+        f"Reputation=[{rep_summary}], "
         f"errors={len(patrol_res['errors'])}"
     )
     print(
