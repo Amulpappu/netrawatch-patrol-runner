@@ -48,6 +48,26 @@ def _ensure_tables(conn) -> None:
         )
         """
     )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS audit_log (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            complaint_id TEXT NOT NULL,
+            action TEXT NOT NULL,
+            officer_name TEXT NOT NULL DEFAULT '',
+            decision TEXT NOT NULL DEFAULT '',
+            remarks TEXT NOT NULL DEFAULT '',
+            timestamp TEXT NOT NULL,
+            username TEXT NOT NULL DEFAULT '',
+            prev_hash TEXT NOT NULL DEFAULT '',
+            row_hash TEXT NOT NULL DEFAULT ''
+        )
+        """
+    )
+    audit_cols = {row["name"] for row in conn.execute("PRAGMA table_info(audit_log)").fetchall()}
+    for col in ("username", "prev_hash", "row_hash"):
+        if col not in audit_cols:
+            conn.execute(f"ALTER TABLE audit_log ADD COLUMN {col} TEXT NOT NULL DEFAULT ''")
     patrol_live.init(conn)
     monitor.init(conn)
     db.lock_down(conn)
@@ -105,6 +125,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         with closing(conn):
             _ensure_tables(conn)
+            cleaned = monitor.cleanup_auto_watched_real_domains(conn, audit=True)
+            if cleaned:
+                conn.commit()
+            print(f"Watchlist cleanup: removed {len(cleaned)} auto-added real domain(s)", flush=True)
             records = _load_records(conn)
             patrol_res = patrol_live.run_live_patrol(
                 conn,

@@ -14,6 +14,7 @@ data/patrol/monitor_changes_sample.json on the second run, so the alert flow
 can be shown offline. Live mode re-runs the real passive enrichment.
 """
 import csv
+import hashlib
 import io
 import json
 import os
@@ -123,26 +124,127 @@ def _sample_changes() -> dict:
     return {}
 
 
+def audit_hash(
+    prev_hash: str,
+    complaint_id: str,
+    action: str,
+    officer_name: str,
+    decision: str,
+    remarks: str,
+    timestamp: str,
+    username: str = "",
+) -> str:
+    payload = json.dumps(
+        [prev_hash, complaint_id, action, officer_name, decision, remarks, timestamp, username],
+        ensure_ascii=False,
+    )
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def log_audit_entry(
+    conn,
+    complaint_id: str,
+    action: str,
+    officer_name: str,
+    decision: str,
+    remarks: str,
+    timestamp: str,
+    username: str = "",
+) -> None:
+    """Append a hash-chained row to audit_log compatible with backend/app.py."""
+    prev = conn.execute("SELECT row_hash FROM audit_log ORDER BY id DESC LIMIT 1").fetchone()
+    prev_hash = prev[0] if prev and prev[0] else "GENESIS"
+    row_hash = audit_hash(prev_hash, complaint_id, action, officer_name, decision, remarks, timestamp, username)
+    conn.execute(
+        """
+        INSERT INTO audit_log (
+            complaint_id, action, officer_name, decision, remarks, timestamp, username, prev_hash, row_hash
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (complaint_id, action, officer_name, decision, remarks, timestamp, username, prev_hash, row_hash),
+    )
+
+
+def is_allowed_live_watch_row(domain: str, reason: str = "", added_by: str = "") -> bool:
+    """Only officer-confirmed patrol leads and manually added real domains may be live-checked."""
+    if not is_real_monitor_domain(domain):
+        return False
+    norm_reason = (reason or "").strip().lower()
+    norm_by = (added_by or "").strip().lower()
+    if norm_reason == "confirmed patrol lead" and norm_by != "system":
+        return True
+    return bool(norm_by) and norm_by != "system"
+
+
 def add_to_watchlist(conn, domain: str, complaint_id: str = "", reason: str = "", added_by: str = "system") -> bool:
-    cur = conn.execute("INSERT OR IGNORE INTO watchlist(domain, complaint_id, reason, added_by, added_at) VALUES (?,?,?,?,?)",
-                       (domain.lower(), complaint_id, reason, added_by, now_ist()))
+    dom = domain.lower()
+    now = now_ist()
+    cur = conn.execute(
+        "INSERT OR IGNORE INTO watchlist(domain, complaint_id, reason, added_by, added_at) VALUES (?,?,?,?,?)",
+        (dom, complaint_id, reason, added_by, now),
+    )
     if cur.rowcount == 0:
-        conn.execute("UPDATE watchlist SET active=1 WHERE domain=?", (domain.lower(),))
+        conn.execute(
+            """
+            UPDATE watchlist
+            SET active=1,
+                complaint_id=CASE WHEN ? != '' THEN ? ELSE complaint_id END,
+                reason=CASE WHEN ? != '' THEN ? ELSE reason END,
+                added_by=?,
+                added_at=?
+            WHERE domain=?
+            """,
+            (complaint_id, complaint_id, reason, reason, added_by, now, dom),
+        )
     return cur.rowcount > 0
 
 
 def auto_watch(conn, records: list[dict]) -> int:
-    """High / Critical sites, 'Under Monitoring' intel and officer-confirmed records are watched automatically."""
+    """Auto-watch sample/reserved domains (.test, etc.) for offline demo mode only.
+    Real domains are NEVER auto-added; they require officer lead confirmation or manual add."""
     n = 0
     for r in records:
-        if "." not in r.get("domain", ""):
+        dom = r.get("domain", "")
+        if "." not in dom or is_real_monitor_domain(dom):
             continue
         why = ("risk " + r["risk_level"]) if r.get("risk_level") in ("Critical", "High") else \
               "intel: Under Monitoring" if r.get("intel_status") == "Under Monitoring" else \
               "officer confirmed" if r.get("human_verification") == "Confirmed" else ""
-        if why and add_to_watchlist(conn, r["domain"], r["complaint_id"], why):
+        if why and add_to_watchlist(conn, dom, r["complaint_id"], why):
             n += 1
     return n
+
+
+def cleanup_auto_watched_real_domains(conn, audit: bool = True) -> list[str]:
+    """Deactivate any real domains on the active watchlist that were auto-added
+    (i.e. neither officer-confirmed patrol leads nor manually added), and write
+    a hash-chained audit_log entry."""
+    init(conn)
+    rows = conn.execute("SELECT domain, reason, added_by FROM watchlist WHERE active=1").fetchall()
+    removed: list[str] = []
+    for row in rows:
+        dom = row[0]
+        reason = row[1] if row[1] is not None else ""
+        added_by = row[2] if row[2] is not None else ""
+        if is_real_monitor_domain(dom) and not is_allowed_live_watch_row(dom, reason, added_by):
+            conn.execute("UPDATE watchlist SET active=0 WHERE domain=?", (dom,))
+            removed.append(dom)
+    removed.sort()
+    if removed and audit:
+        preview = ", ".join(removed[:20])
+        if len(removed) > 20:
+            preview += f" (+{len(removed) - 20} more)"
+        log_audit_entry(
+            conn,
+            "-",
+            "watchlist_cleanup",
+            "System",
+            "Removed",
+            f"Removed {len(removed)} auto-added real domain(s) from live watchlist: {preview}",
+            now_ist(),
+            "",
+        )
+    return removed
 
 
 def run_monitor(
@@ -165,10 +267,10 @@ def run_monitor(
         rec_by_domain.setdefault(r["domain"].lower(), r)
     if live:
         all_watch = conn.execute(
-            "SELECT domain, complaint_id FROM watchlist WHERE active=1 ORDER BY last_checked ASC, domain ASC"
+            "SELECT domain, complaint_id, reason, added_by FROM watchlist WHERE active=1 ORDER BY last_checked ASC, domain ASC"
         ).fetchall()
         skipped_reserved = [w[0] for w in all_watch if not is_real_monitor_domain(w[0])]
-        watch = [w for w in all_watch if is_real_monitor_domain(w[0])]
+        watch = [w for w in all_watch if is_allowed_live_watch_row(w[0], w[2], w[3])]
         if max_domains is not None:
             watch = watch[:max_domains]
     else:
