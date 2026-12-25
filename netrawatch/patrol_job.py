@@ -82,11 +82,25 @@ def main(argv: list[str] | None = None) -> int:
     cfg = yaml.safe_load(open(RULES_PATH, encoding="utf-8"))
     intel_rows = _load_intel()
 
+    in_actions = os.environ.get("GITHUB_ACTIONS", "").strip().lower() == "true"
+    if in_actions and not db.IS_PG:
+        print(
+            "ERROR: Running in GitHub Actions without a Postgres NETRAWATCH_DATABASE_URL. "
+            "Check repository secret name and value (expected postgres:// or postgresql://).",
+            file=sys.stderr,
+        )
+        return 1
+
     try:
         conn = db.connect(args.db)
     except Exception as exc:
         print(f"Database connection failed: {type(exc).__name__}", file=sys.stderr)
         return 1
+
+    if db.IS_PG:
+        print("Database: postgres (NETRAWATCH_DATABASE_URL)")
+    else:
+        print(f"Database: sqlite ({Path(args.db).name})")
 
     try:
         with closing(conn):
