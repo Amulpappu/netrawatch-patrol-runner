@@ -10,7 +10,9 @@ This repository executes scheduled **public, passive infrastructure lookups only
 
 It never loads web pages, takes screenshots, logs into sites, or submits forms.
 
-## Data & Privacy
+<p align="center"><picture><source media="(max-width: 600px)" srcset=".github/readme/short-phone.webp"><img src=".github/readme/short.webp" width="100%" alt="Suspicious websites change every day, so they need regular checks. Runs every 30 minutes on GitHub Actions. Looks up public records only and never opens the sites. Each result is an unverified lead for an officer to check."></picture></p>
+
+<h3><picture><source media="(max-width: 600px)" srcset=".github/readme/title-1-phone.webp"><img src=".github/readme/title-1.webp" width="100%" alt="Data &amp; Privacy"></picture></h3>
 
 - Results are written directly to a private PostgreSQL database supplied via the `NETRAWATCH_DATABASE_URL` repository secret.
 - Optional free reputation API secrets (skipped silently if unset; read-only lookups only, cached 24 h in the database, never submits URLs for scanning):
@@ -20,11 +22,11 @@ It never loads web pages, takes screenshots, logs into sites, or submits forms.
 - No complaint records, officer accounts, or case data are stored in this repository.
 - Automated findings are stored as `"Unverified lead"` for human officer review, not proof of fraud.
 
-## Schedule
+<h3><picture><source media="(max-width: 600px)" srcset=".github/readme/title-2-phone.webp"><img src=".github/readme/title-2.webp" width="100%" alt="Schedule"></picture></h3>
 
 Runs every 30 minutes via GitHub Actions (`.github/workflows/patrol.yml`) and supports manual runs via `workflow_dispatch`. Concurrency is guarded so runs never overlap.
 
-## Credits
+<h3><picture><source media="(max-width: 600px)" srcset=".github/readme/title-3-phone.webp"><img src=".github/readme/title-3.webp" width="100%" alt="Credits"></picture></h3>
 
 If local DB-IP Lite databases are used: IP geolocation by [DB-IP](https://db-ip.com) (CC BY 4.0).
 
